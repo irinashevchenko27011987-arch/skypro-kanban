@@ -6,10 +6,11 @@
         <div class="loader"></div>
         <p class="loader-text">Данные загружаются...</p>
       </div>
-      <div
-        v-else-if="!initialTasks || initialTasks.length === 0"
-        class="no-tasks-global"
-      >
+      <div v-else-if="error" class="no-tasks-global">
+        <h2>Ошибка загрузки</h2>
+        <p>{{ error }}</p>
+      </div>
+      <div v-else-if="!tasks || tasks.length === 0" class="no-tasks-global">
         <h2>Задач нет</h2>
         <p>Создайте свою первую задачу в хедере!</p>
       </div>
@@ -19,8 +20,8 @@
             <div class="column__title"><p>БЕЗ СТАТУСА</p></div>
             <div class="cards">
               <Task
-                v-for="item in initialTasks.filter(
-                  (t) => t.status === 'БЕЗ СТАТУСА',
+                v-for="item in tasks.filter(
+                  (t) => t.status.toUpperCase() === 'БЕЗ СТАТУСА',
                 )"
                 :key="item.id"
                 :task="item"
@@ -32,8 +33,8 @@
             <div class="column__title"><p>НУЖНО СДЕЛАТЬ</p></div>
             <div class="cards">
               <Task
-                v-for="item in initialTasks.filter(
-                  (t) => t.status === 'НУЖНО СДЕЛАТЬ',
+                v-for="item in tasks.filter(
+                  (t) => t.status.toUpperCase() === 'НУЖНО СДЕЛАТЬ',
                 )"
                 :key="item.id"
                 :task="item"
@@ -45,8 +46,8 @@
             <div class="column__title"><p>В РАБОТЕ</p></div>
             <div class="cards">
               <Task
-                v-for="item in initialTasks.filter(
-                  (t) => t.status === 'В РАБОТЕ',
+                v-for="item in tasks.filter(
+                  (t) => t.status.toUpperCase() === 'В РАБОТЕ',
                 )"
                 :key="item.id"
                 :task="item"
@@ -58,8 +59,8 @@
             <div class="column__title"><p>ТЕСТИРОВАНИЕ</p></div>
             <div class="cards">
               <Task
-                v-for="item in initialTasks.filter(
-                  (t) => t.status === 'ТЕСТИРОВАНИЕ',
+                v-for="item in tasks.filter(
+                  (t) => t.status.toUpperCase() === 'ТЕСТИРОВАНИЕ',
                 )"
                 :key="item.id"
                 :task="item"
@@ -71,8 +72,8 @@
             <div class="column__title"><p>ГОТОВО</p></div>
             <div class="cards">
               <Task
-                v-for="item in initialTasks.filter(
-                  (t) => t.status === 'ГОТОВО',
+                v-for="item in tasks.filter(
+                  (t) => t.status.toUpperCase() === 'ГОТОВО',
                 )"
                 :key="item.id"
                 :task="item"
@@ -86,19 +87,13 @@
 </template>
 
 <script setup>
-import { initialTasks } from "../mocks/tasks.js";
 import BaseHeader from "./BaseHeader.vue";
 import Task from "./Task.vue";
-import { ref, onMounted } from "vue";
-const loading = ref(true);
-onMounted(() => {
-  setTimeout(() => {
-    loading.value = false;
-  }, 2000);
+defineProps({
+  tasks: Array,
+  loading: Boolean,
+  error: String,
 });
-import ExitModal from "../views/ExitModal.vue";
-import NewCardModal from "../views/NewCardModal.vue";
-import TaskModal from "../views/TaskModal.vue";
 </script>
 
 <style lang="scss" scoped>
@@ -155,23 +150,57 @@ import TaskModal from "../views/TaskModal.vue";
     color: #b5c4d6;
   }
 }
+
 .main__block {
   width: 100%;
   margin: 0 auto;
   padding: 25px 0 49px;
 }
+
 .main__content {
   width: 100%;
   display: flex;
+  gap: 15px; // Добавляем ровный отступ между колонками
 }
+
+.column {
+  flex: 1; // Делаем все 5 колонок одинаковой ширины
+  min-width: 220px; // Запрещаем пустым колонкам сжиматься
+  display: block;
+}
+
+.column__title {
+  padding: 0 10px;
+  margin: 15px 0;
+
+  p {
+    color: #94a6be;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+}
+
+.cards {
+  width: 100%;
+  display: block;
+  position: relative;
+}
+
 @media screen and (max-width: 1200px) {
   .main__block {
-    width: 100%;
-    margin: 0 auto;
     padding: 40px 0 64px;
   }
   .main__content {
     display: block;
+  }
+  .column {
+    width: 100%;
+  }
+  .cards {
+    display: flex;
+    overflow-y: auto;
   }
 }
 </style>

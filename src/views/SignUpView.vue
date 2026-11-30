@@ -16,9 +16,9 @@
             />
             <input
               class="modal__input"
-              type="email"
-              placeholder="Эл. почта"
-              v-model="email"
+              type="text"
+              placeholder="Логин или эл. почта"
+              v-model="login"
               required
             />
             <input
@@ -28,6 +28,7 @@
               v-model="password"
               required
             />
+            <p v-if="errorMessage" class="error-text">{{ errorMessage }}</p>
             <button class="modal__btn-signup-ent" type="submit">
               Зарегистрироваться
             </button>
@@ -47,15 +48,27 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { signUp } from "../services/auth.js";
 
 const name = ref("");
-const email = ref("");
+const login = ref("");
 const password = ref("");
+const errorMessage = ref("");
 const router = useRouter();
 
-function handleSignUp() {
-  localStorage.setItem("userInfo", "true");
-  router.push("/");
+async function handleSignUp() {
+  errorMessage.value = "";
+  try {
+    const user = await signUp({
+      name: name.value,
+      login: login.value,
+      password: password.value,
+    });
+    localStorage.setItem("userInfo", JSON.stringify(user));
+    router.push("/");
+  } catch (err) {
+    errorMessage.value = err.message;
+  }
 }
 </script>
 

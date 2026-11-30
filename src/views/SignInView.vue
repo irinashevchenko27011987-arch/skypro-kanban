@@ -9,9 +9,9 @@
           <form class="modal__form-login" @submit.prevent="handleSignIn">
             <input
               class="modal__input"
-              type="email"
+              type="text"
               placeholder="Эл. почта"
-              v-model="email"
+              v-model="login"
               required
             />
             <input
@@ -21,6 +21,7 @@
               v-model="password"
               required
             />
+            <p v-if="errorMessage" class="error-text">{{ errorMessage }}</p>
             <button class="modal__btn-enter" type="submit">Войти</button>
             <div class="modal__form-group">
               <p>Нужно зарегистрироваться?</p>
@@ -36,14 +37,26 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { signIn } from "../services/auth.js";
 
-const email = ref("");
+const login = ref("");
 const password = ref("");
+const errorMessage = ref("");
 const router = useRouter();
 
-function handleSignIn() {
-  localStorage.setItem("userInfo", "true"); // Сохраняем ключ userInfo по конспекту
-  router.push("/"); // Переходим на главную
+async function handleSignIn() {
+  errorMessage.value = "";
+  try {
+    const user = await signIn({
+      login: login.value,
+      password: password.value,
+    });
+
+    localStorage.setItem("userInfo", JSON.stringify(user));
+    router.push("/");
+  } catch (err) {
+    errorMessage.value = err.message;
+  }
 }
 </script>
 

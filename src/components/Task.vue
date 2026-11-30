@@ -12,7 +12,7 @@
         >
           <p>{{ task.topic }}</p>
         </div>
-        <RouterLink :to="`/card/${task.id}`">
+        <RouterLink :to="`/card/${task._id}`">
           <div class="card__btn">
             <div></div>
             <div></div>
@@ -53,7 +53,7 @@
               </clipPath>
             </defs>
           </svg>
-          <p>{{ task.date }}</p>
+          <p>{{ formatDate(task.date) }}</p>
         </div>
       </div>
     </div>
@@ -68,6 +68,10 @@ defineProps({
     required: true,
   },
 });
+const formatDate = (dateString) => {
+  if (!dateString) return "";
+  return new Date(dateString).toLocaleDateString("ru-RU");
+};
 </script>
 
 <style lang="scss" scoped>
