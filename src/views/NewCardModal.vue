@@ -9,7 +9,7 @@
             <form
               class="pop-new-card__form form-new"
               id="formNewCard"
-              action="#"
+              @submit.prevent="handleAddTask"
             >
               <div class="form-new__block">
                 <label for="formTitle" class="subttl">Название задачи</label>
@@ -19,6 +19,7 @@
                   name="name"
                   id="formTitle"
                   placeholder="Введите название задачи..."
+                  v-model="title"
                   autofocus
                 />
               </div>
@@ -29,6 +30,7 @@
                   name="text"
                   id="textArea"
                   placeholder="Введите описание задачи..."
+                  v-model="description"
                 ></textarea>
               </div>
             </form>
@@ -126,19 +128,38 @@
           <div class="pop-new-card__categories categories">
             <p class="categories__p subttl">Категория</p>
             <div class="categories__themes">
-              <div class="categories__theme _orange _active-category">
+              <div
+                class="categories__theme _orange"
+                :class="{ '_active-category': topic === 'Web Design' }"
+                @click="topic = 'Web Design'"
+              >
                 <p class="_orange">Web Design</p>
               </div>
-              <div class="categories__theme _green">
+              <div
+                class="categories__theme _green"
+                :class="{ '_active-category': topic === 'Research' }"
+                @click="topic = 'Research'"
+              >
                 <p class="_green">Research</p>
               </div>
-              <div class="categories__theme _purple">
+              <div
+                class="categories__theme _purple"
+                :class="{ '_active-category': topic === 'Copywriting' }"
+                @click="topic = 'Copywriting'"
+              >
                 <p class="_purple">Copywriting</p>
               </div>
             </div>
           </div>
-          <button class="form-new__create _hover01" id="btnCreate">
-            Создать задачу
+          <p v-if="error" class="error-text">{{ error }}</p>
+          <button
+            type="submit"
+            form="formNewCard"
+            class="form-new__create _hover01"
+            id="btnCreate"
+            :disabled="isSubmitting"
+          >
+            {{ isSubmitting ? "Создание..." : "Создать задачу" }}
           </button>
         </div>
       </div>
@@ -147,7 +168,45 @@
 </template>
 
 <script setup>
-import { RouterLink } from "vue-router";
+import { ref, inject } from "vue";
+import { RouterLink, useRouter } from "vue-router";
+import { postTask } from "../services/api.js";
+const title = ref("");
+const description = ref("");
+const topic = ref("Web Design");
+const error = ref("");
+const isSubmitting = ref(false);
+
+const router = useRouter();
+const updateTasks = inject("updateTasks");
+const handleAddTask = async () => {
+  error.value = "";
+  isSubmitting.value = true;
+
+  try {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    const token = userInfo?.token;
+
+    await postTask({
+      token,
+      taskData: {
+        title: title.value || "Новая задача",
+        topic: topic.value,
+        status: "Без статуса",
+        description: description.value,
+        date: new Date().toISOString(),
+      },
+    });
+    if (updateTasks) {
+      await updateTasks();
+    }
+    router.push("/");
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    isSubmitting.value = false;
+  }
+};
 </script>
 
 <style lang="scss" scoped>

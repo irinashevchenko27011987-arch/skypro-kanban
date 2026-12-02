@@ -4,31 +4,34 @@
       <div class="pop-browse__block">
         <div class="pop-browse__content">
           <div class="pop-browse__top-block">
-            <h3 class="pop-browse__ttl">
-              Название задачи #{{ route.params.id }}
-            </h3>
-            <div class="categories__theme theme-top _orange _active-category">
-              <p class="_orange">Web Design</p>
+            <h3 class="pop-browse__ttl">{{ task?.title }}</h3>
+            <div
+              class="categories__theme theme-top _active-category"
+              :class="getTopicClass(task?.topic)"
+            >
+              <p :class="getTopicClass(task?.topic)">{{ task?.topic }}</p>
             </div>
           </div>
           <div class="pop-browse__status status">
             <p class="status__p subttl">Статус</p>
             <div class="status__themes">
-              <div class="status__theme _hide">
-                <p>БЕЗ СТАТУСА</p>
-              </div>
-              <div class="status__theme _gray">
-                <p class="_gray">НУЖНО СДЕЛАТЬ</p>
-              </div>
-              <div class="status__theme _hide">
-                <p>В РАБОТЕ</p>
-              </div>
-              <div class="status__theme _hide">
-                <p>ТЕСТИРОВАНИЕ</p>
-              </div>
-              <div class="status__theme _hide">
-                <p>ГОТОВО</p>
-              </div>
+              <template v-if="!isEditing">
+                <div class="status__theme _gray">
+                  <p class="_gray">{{ task?.status }}</p>
+                </div>
+              </template>
+              <template v-else>
+                <div
+                  v-for="st in statuses"
+                  :key="st"
+                  class="status__theme"
+                  :class="{ _gray: editStatus === st }"
+                  @click="editStatus = st"
+                  style="cursor: pointer"
+                >
+                  <p :class="{ _gray: editStatus === st }">{{ st }}</p>
+                </div>
+              </template>
             </div>
           </div>
           <div class="pop-browse__wrap">
@@ -43,7 +46,8 @@
                   class="form-browse__area"
                   name="text"
                   id="textArea01"
-                  readonly
+                  :readonly="!isEditing"
+                  v-model="editDescription"
                   placeholder="Введите описание задачи..."
                 ></textarea>
               </div>
@@ -147,33 +151,54 @@
               <p class="_orange">Web Design</p>
             </div>
           </div>
-          <div class="pop-browse__btn-browse">
+          <div v-if="!isEditing" class="pop-browse__btn-browse">
             <div class="btn-group">
-              <button class="btn-browse__edit _btn-bor _hover03">
-                <a href="#">Редактировать задачу</a>
+              <button
+                type="button"
+                class="btn-browse__edit _btn-bor _hover03"
+                @click="isEditing = true"
+              >
+                Редактировать задачу
               </button>
-              <button class="btn-browse__delete _btn-bor _hover03">
-                <a href="#">Удалить задачу</a>
+              <button
+                type="button"
+                class="btn-browse__delete _btn-bor _hover03"
+                @click="handleDelete"
+              >
+                Удалить задачу
               </button>
             </div>
             <button class="btn-browse__close _btn-bg _hover01">
               <RouterLink to="/">Закрыть</RouterLink>
             </button>
           </div>
-          <div class="pop-browse__btn-edit _hide">
+
+          <div v-else class="pop-browse__btn-edit">
             <div class="btn-group">
-              <button class="btn-edit__edit _btn-bg _hover01">
-                <a href="#">Сохранить</a>
+              <button
+                type="button"
+                class="btn-edit__edit _btn-bg _hover01"
+                @click="handleSaveEdit"
+              >
+                Сохранить
               </button>
-              <button class="btn-edit__edit _btn-bor _hover03">
-                <a href="#">Отменить</a>
+              <button
+                type="button"
+                class="btn-edit__edit _btn-bor _hover03"
+                @click="cancelEditing"
+              >
+                Отменить
               </button>
-              <button class="btn-edit__delete _btn-bor _hover03" id="btnDelete">
-                <a href="#">Удалить задачу</a>
+              <button
+                type="button"
+                class="btn-edit__delete _btn-bor _hover03"
+                @click="handleDelete"
+              >
+                Удалить задачу
               </button>
             </div>
             <button class="btn-edit__close _btn-bg _hover01">
-              <a href="#">Закрыть</a>
+              <RouterLink to="/">Закрыть</RouterLink>
             </button>
           </div>
         </div>
@@ -183,8 +208,88 @@
 </template>
 
 <script setup>
-import { useRoute, RouterLink } from "vue-router";
+import { ref, onMounted, inject } from "vue";
+import { useRoute, useRouter, RouterLink } from "vue-router";
+import { fetchTaskById, editTask, deleteTask } from "../services/api.js";
+
 const route = useRoute();
+const router = useRouter();
+const updateTasks = inject("updateTasks");
+
+const task = ref(null);
+const isEditing = ref(false);
+const editDescription = ref("");
+const editStatus = ref("");
+const statuses = [
+  "Без статуса",
+  "Нужно сделать",
+  "В работе",
+  "Тестирование",
+  "Готово",
+];
+
+const getTopicClass = (topic) => {
+  if (topic === "Web Design") return "_orange";
+  if (topic === "Research") return "_green";
+  if (topic === "Copywriting") return "_purple";
+  return "_orange";
+};
+
+onMounted(async () => {
+  try {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    const data = await fetchTaskById({
+      token: userInfo?.token,
+      id: route.params.id,
+    });
+    task.value = data;
+    editDescription.value = data.description || "";
+    editStatus.value = data.status;
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+const cancelEditing = () => {
+  isEditing.value = false;
+  editDescription.value = task.value.description || "";
+  editStatus.value = task.value.status;
+};
+
+const handleSaveEdit = async () => {
+  try {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    await editTask({
+      token: userInfo?.token,
+      id: task.value._id,
+      taskData: {
+        title: task.value.title,
+        topic: task.value.topic,
+        status: editStatus.value,
+        description: editDescription.value,
+        date: task.value.date,
+      },
+    });
+    if (updateTasks) await updateTasks();
+    router.push("/");
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
+const handleDelete = async () => {
+  try {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    await deleteTask({
+      token: userInfo?.token,
+      id: task.value._id,
+    });
+    if (updateTasks) await updateTasks();
+    router.push("/");
+  } catch (err) {
+    alert(err.message);
+  }
+};
 </script>
 
 <style lang="scss" scoped>
