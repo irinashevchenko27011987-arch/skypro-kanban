@@ -214,8 +214,8 @@ import { fetchTaskById, editTask, deleteTask } from "../services/api.js";
 
 const route = useRoute();
 const router = useRouter();
-const updateTasks = inject("updateTasks");
-
+const { user } = inject("auth");
+const { getTasks } = inject("tasks");
 const task = ref(null);
 const isEditing = ref(false);
 const editDescription = ref("");
@@ -237,9 +237,8 @@ const getTopicClass = (topic) => {
 
 onMounted(async () => {
   try {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     const data = await fetchTaskById({
-      token: userInfo?.token,
+      token: user.value?.token,
       id: route.params.id,
     });
     task.value = data;
@@ -260,7 +259,7 @@ const handleSaveEdit = async () => {
   try {
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     await editTask({
-      token: userInfo?.token,
+      token: user.value?.token,
       id: task.value._id,
       taskData: {
         title: task.value.title,
@@ -270,7 +269,7 @@ const handleSaveEdit = async () => {
         date: task.value.date,
       },
     });
-    if (updateTasks) await updateTasks();
+    await getTasks();
     router.push("/");
   } catch (err) {
     alert(err.message);
@@ -279,12 +278,11 @@ const handleSaveEdit = async () => {
 
 const handleDelete = async () => {
   try {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     await deleteTask({
-      token: userInfo?.token,
+      token: user.value?.token,
       id: task.value._id,
     });
-    if (updateTasks) await updateTasks();
+    await getTasks();
     router.push("/");
   } catch (err) {
     alert(err.message);
