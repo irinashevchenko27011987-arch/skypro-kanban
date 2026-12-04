@@ -1,3 +1,4 @@
+import AppLayout from "./views/AppLayout.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "./views/HomeView.vue";
 import SignInView from "./views/SignInView.vue";
@@ -10,36 +11,42 @@ import NotFoundView from "./views/NotFoundView.vue";
 const routes = [
   {
     path: "/",
-    name: "home",
-    component: HomeView,
-    meta: { requiresAuth: true },
+    component: AppLayout,
     children: [
       {
-        path: "exit",
-        name: "exit",
-        component: ExitModal,
+        path: "",
+        name: "home",
+        component: HomeView,
+        meta: { requiresAuth: true },
+        children: [
+          {
+            path: "exit",
+            name: "exit",
+            component: ExitModal,
+          },
+          {
+            path: "new-card",
+            name: "new-card",
+            component: NewCardModal,
+          },
+          {
+            path: "card/:id",
+            name: "card",
+            component: TaskModal,
+          },
+        ],
       },
       {
-        path: "new-card",
-        name: "new-card",
-        component: NewCardModal,
+        path: "/login",
+        name: "login",
+        component: SignInView,
       },
       {
-        path: "card/:id",
-        name: "card",
-        component: TaskModal,
+        path: "/register",
+        name: "register",
+        component: SignUpView,
       },
     ],
-  },
-  {
-    path: "/login",
-    name: "login",
-    component: SignInView,
-  },
-  {
-    path: "/register",
-    name: "register",
-    component: SignUpView,
   },
   {
     path: "/:pathMatch(.*)*",
