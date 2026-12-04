@@ -56,7 +56,7 @@ function removeUserInfo() {
   try {
     localStorage.removeItem("userInfo");
   } catch (e) {
-    console.error("ошибка:", e);
+    console.error("Ошибка при удалении userInfo:", e);
   }
 }
 provide("auth", {
@@ -65,5 +65,3 @@ provide("auth", {
   removeUser: removeUserInfo,
 });
 </script>
-
-<style lang="scss" scoped></style>
