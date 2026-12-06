@@ -29,11 +29,12 @@
 </template>
 
 <script setup>
+import { inject } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 const router = useRouter();
-
+const { removeUser } = inject("auth");
 const handleLogout = () => {
-  localStorage.removeItem("userInfo");
+  removeUser();
   router.push("/login");
 };
 </script>

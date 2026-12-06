@@ -87,12 +87,12 @@
 </template>
 
 <script setup>
+import { inject, onMounted } from "vue";
 import BaseHeader from "./BaseHeader.vue";
 import Task from "./Task.vue";
-defineProps({
-  tasks: Array,
-  loading: Boolean,
-  error: String,
+const { tasks, loading, error, getTasks } = inject("tasks");
+onMounted(() => {
+  getTasks();
 });
 </script>
 

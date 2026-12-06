@@ -178,14 +178,14 @@ const error = ref("");
 const isSubmitting = ref(false);
 
 const router = useRouter();
-const updateTasks = inject("updateTasks");
+const { user } = inject("auth");
+const { getTasks } = inject("tasks");
 const handleAddTask = async () => {
   error.value = "";
   isSubmitting.value = true;
 
   try {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
-    const token = userInfo?.token;
+    const token = user.value?.token;
 
     await postTask({
       token,
@@ -197,9 +197,8 @@ const handleAddTask = async () => {
         date: new Date().toISOString(),
       },
     });
-    if (updateTasks) {
-      await updateTasks();
-    }
+
+    await getTasks();
     router.push("/");
   } catch (err) {
     error.value = err.message;

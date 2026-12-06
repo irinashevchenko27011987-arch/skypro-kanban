@@ -35,14 +35,14 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, inject } from "vue";
 import { useRouter } from "vue-router";
 import { signIn } from "../services/auth.js";
-
 const login = ref("");
 const password = ref("");
 const errorMessage = ref("");
 const router = useRouter();
+const { setUser } = inject("auth");
 
 async function handleSignIn() {
   errorMessage.value = "";
@@ -51,8 +51,7 @@ async function handleSignIn() {
       login: login.value,
       password: password.value,
     });
-
-    localStorage.setItem("userInfo", JSON.stringify(user));
+    setUser(user);
     router.push("/");
   } catch (err) {
     errorMessage.value = err.message;

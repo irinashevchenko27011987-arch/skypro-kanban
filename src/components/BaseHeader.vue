@@ -1,8 +1,9 @@
 <script setup>
 import logo from "../assets/logo.png";
 import logoDark from "../assets/logo_dark.png";
-import { ref } from "vue";
+import { ref, inject } from "vue";
 import { RouterLink } from "vue-router";
+const { user } = inject("auth");
 const isUserMenuOpen = ref(false);
 const toggleUserMenu = () => {
   isUserMenuOpen.value = !isUserMenuOpen.value;
@@ -26,7 +27,7 @@ const toggleUserMenu = () => {
             href="#"
             @click.prevent="toggleUserMenu"
             class="header__user _hover02"
-            >Ivan Ivanov</a
+            >{{ user?.name || "Пользователь" }}</a
           >
           <div
             v-if="isUserMenuOpen"
@@ -34,8 +35,8 @@ const toggleUserMenu = () => {
             id="user-set-target"
           >
             <!-- <a href="">x</a> -->
-            <p class="pop-user-set__name">Ivan Ivanov</p>
-            <p class="pop-user-set__mail">ivan.ivanov@gmail.com</p>
+            <p class="pop-user-set__name">{{ user?.name }}</p>
+            <p class="pop-user-set__mail">{{ user?.login }}</p>
             <div class="pop-user-set__theme">
               <p>Темная тема</p>
               <input type="checkbox" class="checkbox" name="checkbox" />
