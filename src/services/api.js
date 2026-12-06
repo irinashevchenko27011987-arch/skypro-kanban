@@ -9,7 +9,7 @@ export async function fetchTasks({ token }) {
     });
     return response.data.tasks;
   } catch (error) {
-    throw new Error(error.response.data.error || "Ошибка при загрузке задач");
+    throw new Error(error.response?.data?.error || "Ошибка при загрузке задач");
   }
 }
 
@@ -22,7 +22,9 @@ export async function fetchTaskById({ token, id }) {
     });
     return response.data.task;
   } catch (error) {
-    throw new Error(error.response.data.error || "Ошибка при получении задачи");
+    throw new Error(
+      error.response?.data?.error || "Ошибка при получении задачи",
+    );
   }
 }
 export async function postTask({ token, taskData }) {
@@ -35,7 +37,9 @@ export async function postTask({ token, taskData }) {
     });
     return response.data.tasks;
   } catch (error) {
-    throw new Error(error.response.data.error || "Ошибка при создании задачи");
+    throw new Error(
+      error.response?.data?.error || "Ошибка при создании задачи",
+    );
   }
 }
 export async function editTask({ token, id, taskData }) {
@@ -49,7 +53,7 @@ export async function editTask({ token, id, taskData }) {
     return response.data.tasks;
   } catch (error) {
     throw new Error(
-      error.response.data.error || "Ошибка при редактировании задачи",
+      error.response?.data?.error || "Ошибка при редактировании задачи",
     );
   }
 }
@@ -62,6 +66,8 @@ export async function deleteTask({ token, id }) {
     });
     return response.data.tasks;
   } catch (error) {
-    throw new Error(error.response.data.error || "Ошибка при удалении задачи");
+    throw new Error(
+      error.response?.data?.error || "Ошибка при удалении задачи",
+    );
   }
 }

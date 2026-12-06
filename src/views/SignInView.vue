@@ -8,21 +8,29 @@
           </div>
           <form class="modal__form-login" @submit.prevent="handleSignIn">
             <input
+              @input="clearErrors"
+              :class="{ _error: errors.login }"
               class="modal__input"
               type="text"
               placeholder="Эл. почта"
               v-model="login"
-              required
             />
             <input
+              @input="clearErrors"
+              :class="{ _error: errors.password }"
               class="modal__input"
               type="password"
               placeholder="Пароль"
               v-model="password"
-              required
             />
             <p v-if="errorMessage" class="error-text">{{ errorMessage }}</p>
-            <button class="modal__btn-enter" type="submit">Войти</button>
+            <button
+              class="modal__btn-enter"
+              type="submit"
+              :disabled="Boolean(errorMessage)"
+            >
+              Войти
+            </button>
             <div class="modal__form-group">
               <p>Нужно зарегистрироваться?</p>
               <router-link to="/register">Регистрируйтесь здесь</router-link>
@@ -38,23 +46,42 @@
 import { ref, inject } from "vue";
 import { useRouter } from "vue-router";
 import { signIn } from "../services/auth.js";
+
+const errors = ref({ login: false, password: false });
 const login = ref("");
 const password = ref("");
 const errorMessage = ref("");
 const router = useRouter();
 const { setUser } = inject("auth");
+function clearErrors() {
+  errorMessage.value = "";
+  errors.value = { login: false, password: false };
+}
 
 async function handleSignIn() {
-  errorMessage.value = "";
+  errors.value.password = !password.value.trim();
+
+  if (errors.value.login || errors.value.password) {
+    errorMessage.value =
+      "Введенные вами данные не распознаны. Заполните все поля в форме.";
+    return;
+  }
+  if (!login.value.trim() || !password.value.trim()) {
+    errorMessage.value =
+      "Введенные вами данные не корректны. Чтобы завершить регистрацию, заполните все поля в форме.";
+    return;
+  }
   try {
     const user = await signIn({
-      login: login.value,
+      login: login.value.trim(),
       password: password.value,
     });
     setUser(user);
     router.push("/");
   } catch (err) {
-    errorMessage.value = err.message;
+    errors.value = { login: true, password: true };
+    errorMessage.value =
+      "Введенные вами данные не распознаны. Проверьте свой логин и пароль и повторите попытку входа.";
   }
 }
 </script>
@@ -115,6 +142,9 @@ async function handleSignIn() {
   &::placeholder {
     color: #94a6be;
   }
+  &._error {
+    border: 0.7px solid #f84d4d;
+  }
 }
 .modal__btn-enter {
   width: 100%;
@@ -132,6 +162,10 @@ async function handleSignIn() {
   &:hover {
     background-color: var(--hover-color);
   }
+  &:disabled {
+    background-color: #94a6be;
+    cursor: not-allowed;
+  }
 }
 .modal__form-group {
   text-align: center;
@@ -144,5 +178,9 @@ async function handleSignIn() {
   a {
     text-decoration: underline;
   }
+}
+.error-text {
+  color: red;
+  text-align: center;
 }
 </style>

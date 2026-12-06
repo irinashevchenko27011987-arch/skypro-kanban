@@ -11,7 +11,7 @@
         <p>{{ error }}</p>
       </div>
       <div v-else-if="!tasks || tasks.length === 0" class="no-tasks-global">
-        <h2>Задач нет</h2>
+        <h2>Новых задач нет</h2>
         <p>Создайте свою первую задачу в хедере!</p>
       </div>
       <div v-else class="main__block">
