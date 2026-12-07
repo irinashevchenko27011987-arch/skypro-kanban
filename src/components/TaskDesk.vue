@@ -11,7 +11,7 @@
         <p>{{ error }}</p>
       </div>
       <div v-else-if="!tasks || tasks.length === 0" class="no-tasks-global">
-        <h2>Задач нет</h2>
+        <h2>Новых задач нет</h2>
         <p>Создайте свою первую задачу в хедере!</p>
       </div>
       <div v-else class="main__block">
@@ -150,7 +150,10 @@ onMounted(() => {
     color: #b5c4d6;
   }
 }
-
+.main {
+  background-color: var(--bg-main);
+  min-height: calc(100vh - 70px);
+}
 .main__block {
   width: 100%;
   margin: 0 auto;
@@ -160,12 +163,12 @@ onMounted(() => {
 .main__content {
   width: 100%;
   display: flex;
-  gap: 15px; // Добавляем ровный отступ между колонками
+  gap: 15px;
 }
 
 .column {
-  flex: 1; // Делаем все 5 колонок одинаковой ширины
-  min-width: 220px; // Запрещаем пустым колонкам сжиматься
+  flex: 1;
+  min-width: 220px;
   display: block;
 }
 

@@ -2,7 +2,15 @@
   <div class="pop-browse" id="popBrowse">
     <div class="pop-browse__container">
       <div class="pop-browse__block">
-        <div class="pop-browse__content">
+        <div v-if="loading" class="pop-browse__content">
+          <div class="loader"></div>
+          <p>Загрузка задачи...</p>
+        </div>
+        <div v-else-if="error && !task" class="pop-browse__content">
+          <p class="error-text">{{ error }}</p>
+          <RouterLink to="/">Вернуться на главную</RouterLink>
+        </div>
+        <div v-else-if="task" class="pop-browse__content">
           <div class="pop-browse__top-block">
             <h3 class="pop-browse__ttl">{{ task?.title }}</h3>
             <div
@@ -56,7 +64,7 @@
               <p class="calendar__ttl subttl">Даты</p>
               <div class="calendar__block">
                 <div class="calendar__nav">
-                  <div class="calendar__month">Сентябрь 2023</div>
+                  <div class="calendar__month">Декабрь 2026</div>
                   <div class="nav__actions">
                     <div class="nav__action" data-action="prev">
                       <svg
@@ -95,43 +103,19 @@
                     <div class="calendar__day-name -weekend-">вс</div>
                   </div>
                   <div class="calendar__cells">
-                    <div class="calendar__cell _other-month">28</div>
-                    <div class="calendar__cell _other-month">29</div>
                     <div class="calendar__cell _other-month">30</div>
-                    <div class="calendar__cell _cell-day">31</div>
-                    <div class="calendar__cell _cell-day">1</div>
-                    <div class="calendar__cell _cell-day _weekend">2</div>
-                    <div class="calendar__cell _cell-day _weekend">3</div>
-                    <div class="calendar__cell _cell-day">4</div>
-                    <div class="calendar__cell _cell-day">5</div>
-                    <div class="calendar__cell _cell-day">6</div>
-                    <div class="calendar__cell _cell-day">7</div>
-                    <div class="calendar__cell _cell-day _current">8</div>
-                    <div class="calendar__cell _cell-day _weekend _active-day">
-                      9
+                    <div
+                      v-for="day in daysInMonth"
+                      :key="day"
+                      class="calendar__cell _cell-day"
+                      :class="{ '_active-day': selectedDay === day }"
+                      @click="isEditing && (selectedDay = day)"
+                    >
+                      {{ day }}
                     </div>
-                    <div class="calendar__cell _cell-day _weekend">10</div>
-                    <div class="calendar__cell _cell-day">11</div>
-                    <div class="calendar__cell _cell-day">12</div>
-                    <div class="calendar__cell _cell-day">13</div>
-                    <div class="calendar__cell _cell-day">14</div>
-                    <div class="calendar__cell _cell-day">15</div>
-                    <div class="calendar__cell _cell-day _weekend">16</div>
-                    <div class="calendar__cell _cell-day _weekend">17</div>
-                    <div class="calendar__cell _cell-day">18</div>
-                    <div class="calendar__cell _cell-day">19</div>
-                    <div class="calendar__cell _cell-day">20</div>
-                    <div class="calendar__cell _cell-day">21</div>
-                    <div class="calendar__cell _cell-day">22</div>
-                    <div class="calendar__cell _cell-day _weekend">23</div>
-                    <div class="calendar__cell _cell-day _weekend">24</div>
-                    <div class="calendar__cell _cell-day">25</div>
-                    <div class="calendar__cell _cell-day">26</div>
-                    <div class="calendar__cell _cell-day">27</div>
-                    <div class="calendar__cell _cell-day">28</div>
-                    <div class="calendar__cell _cell-day">29</div>
-                    <div class="calendar__cell _cell-day _weekend">30</div>
-                    <div class="calendar__cell _other-month _weekend">1</div>
+                    <div class="calendar__cell _other-month">1</div>
+                    <div class="calendar__cell _other-month">2</div>
+                    <div class="calendar__cell _other-month">3</div>
                   </div>
                 </div>
 
@@ -139,7 +123,7 @@
                 <div class="calendar__period">
                   <p class="calendar__p date-end">
                     Срок исполнения:
-                    <span class="date-control">09.09.23</span>
+                    <span class="date-control">{{ formatSelectedDate() }}</span>
                   </p>
                 </div>
               </div>
@@ -151,6 +135,7 @@
               <p class="_orange">Web Design</p>
             </div>
           </div>
+          <p v-if="error" class="error-text">{{ error }}</p>
           <div v-if="!isEditing" class="pop-browse__btn-browse">
             <div class="btn-group">
               <button
@@ -220,6 +205,8 @@ const task = ref(null);
 const isEditing = ref(false);
 const editDescription = ref("");
 const editStatus = ref("");
+const error = ref("");
+const loading = ref(false);
 const statuses = [
   "Без статуса",
   "Нужно сделать",
@@ -227,6 +214,8 @@ const statuses = [
   "Тестирование",
   "Готово",
 ];
+const selectedDay = ref(6);
+const daysInMonth = Array.from({ length: 31 }, (_, i) => i + 1);
 
 const getTopicClass = (topic) => {
   if (topic === "Web Design") return "_orange";
@@ -234,30 +223,45 @@ const getTopicClass = (topic) => {
   if (topic === "Copywriting") return "_purple";
   return "_orange";
 };
-
+function formatSelectedDate() {
+  if (selectedDay.value < 10) {
+    return `0${selectedDay.value}.12.26`;
+  }
+  return `${selectedDay.value}.12.26`;
+}
 onMounted(async () => {
+  loading.value = true;
   try {
     const data = await fetchTaskById({
       token: user.value?.token,
       id: route.params.id,
     });
     task.value = data;
+    selectedDay.value = data.date ? new Date(data.date).getDate() : 6;
     editDescription.value = data.description || "";
     editStatus.value = data.status;
   } catch (err) {
-    alert(err.message);
+    error.value = err.message;
+  } finally {
+    loading.value = false;
   }
 });
 
 const cancelEditing = () => {
+  error.value = "";
   isEditing.value = false;
   editDescription.value = task.value.description || "";
   editStatus.value = task.value.status;
+  new Date(task.value.date).getDate();
 };
 
 const handleSaveEdit = async () => {
+  error.value = "";
+  if (!editDescription.value.trim()) {
+    error.value = "Описание задачи не может быть пустым";
+    return;
+  }
   try {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     await editTask({
       token: user.value?.token,
       id: task.value._id,
@@ -265,18 +269,19 @@ const handleSaveEdit = async () => {
         title: task.value.title,
         topic: task.value.topic,
         status: editStatus.value,
-        description: editDescription.value,
-        date: task.value.date,
+        description: editDescription.value.trim(),
+        date: new Date(2026, 11, selectedDay.value).toISOString(),
       },
     });
     await getTasks();
     router.push("/");
   } catch (err) {
-    alert(err.message);
+    error.value = err.message;
   }
 };
 
 const handleDelete = async () => {
+  error.value = "";
   try {
     await deleteTask({
       token: user.value?.token,
@@ -285,7 +290,7 @@ const handleDelete = async () => {
     await getTasks();
     router.push("/");
   } catch (err) {
-    alert(err.message);
+    error.value = err.message;
   }
 };
 </script>
@@ -316,7 +321,7 @@ const handleDelete = async () => {
 .pop-browse__block {
   display: block;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 38px;
@@ -345,7 +350,7 @@ const handleDelete = async () => {
   margin-bottom: 18px;
 }
 .pop-browse__ttl {
-  color: #000;
+  color: var(--text-main);
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
@@ -382,12 +387,16 @@ const handleDelete = async () => {
   display: flex;
   flex-direction: column;
 }
+.subttl {
+  color: var(--text-main);
+}
 .form-browse__area {
   max-width: 370px;
   width: 100%;
   outline: none;
   padding: 14px;
-  background: #eaeef6;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
   font-size: 14px;
@@ -462,6 +471,7 @@ const handleDelete = async () => {
   font-weight: 600;
   line-height: 14px;
   white-space: nowrap;
+  color: var(--text-main);
 }
 ._active-category {
   opacity: 1 !important;
@@ -473,6 +483,7 @@ const handleDelete = async () => {
 .calendar__ttl {
   margin-bottom: 14px;
   padding: 0 7px;
+  color: var(--text-main);
 }
 .calendar__p {
   color: #94a6be;
@@ -480,7 +491,7 @@ const handleDelete = async () => {
   line-height: 1;
 }
 .calendar__p span {
-  color: #000000;
+  color: var(--text-main);
 }
 .calendar__block {
   display: block;
@@ -541,6 +552,10 @@ const handleDelete = async () => {
 .calendar__period {
   padding: 0 7px;
 }
+._active-day {
+  background-color: #94a6be;
+  color: #ffffff;
+}
 .nav {
   &__actions {
     display: flex;
@@ -577,5 +592,18 @@ const handleDelete = async () => {
 ._gray {
   background: #94a6be;
   color: #ffffff;
+}
+.error-text {
+  color: #f84d4d;
+  text-align: center;
+}
+.loader {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #eaeef6;
+  border-top: 5px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
 }
 </style>

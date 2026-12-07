@@ -38,7 +38,7 @@
               <p class="calendar__ttl subttl">Даты</p>
               <div class="calendar__block">
                 <div class="calendar__nav">
-                  <div class="calendar__month">Сентябрь 2023</div>
+                  <div class="calendar__month">Декабрь 2026</div>
                   <div class="nav__actions">
                     <div class="nav__action" data-action="prev">
                       <svg
@@ -77,41 +77,19 @@
                     <div class="calendar__day-name -weekend-">вс</div>
                   </div>
                   <div class="calendar__cells">
-                    <div class="calendar__cell _other-month">28</div>
-                    <div class="calendar__cell _other-month">29</div>
                     <div class="calendar__cell _other-month">30</div>
-                    <div class="calendar__cell _cell-day">31</div>
-                    <div class="calendar__cell _cell-day">1</div>
-                    <div class="calendar__cell _cell-day _weekend">2</div>
-                    <div class="calendar__cell _cell-day _weekend">3</div>
-                    <div class="calendar__cell _cell-day">4</div>
-                    <div class="calendar__cell _cell-day">5</div>
-                    <div class="calendar__cell _cell-day">6</div>
-                    <div class="calendar__cell _cell-day">7</div>
-                    <div class="calendar__cell _cell-day _current">8</div>
-                    <div class="calendar__cell _cell-day _weekend">9</div>
-                    <div class="calendar__cell _cell-day _weekend">10</div>
-                    <div class="calendar__cell _cell-day">11</div>
-                    <div class="calendar__cell _cell-day">12</div>
-                    <div class="calendar__cell _cell-day">13</div>
-                    <div class="calendar__cell _cell-day">14</div>
-                    <div class="calendar__cell _cell-day">15</div>
-                    <div class="calendar__cell _cell-day _weekend">16</div>
-                    <div class="calendar__cell _cell-day _weekend">17</div>
-                    <div class="calendar__cell _cell-day">18</div>
-                    <div class="calendar__cell _cell-day">19</div>
-                    <div class="calendar__cell _cell-day">20</div>
-                    <div class="calendar__cell _cell-day">21</div>
-                    <div class="calendar__cell _cell-day">22</div>
-                    <div class="calendar__cell _cell-day _weekend">23</div>
-                    <div class="calendar__cell _cell-day _weekend">24</div>
-                    <div class="calendar__cell _cell-day">25</div>
-                    <div class="calendar__cell _cell-day">26</div>
-                    <div class="calendar__cell _cell-day">27</div>
-                    <div class="calendar__cell _cell-day">28</div>
-                    <div class="calendar__cell _cell-day">29</div>
-                    <div class="calendar__cell _cell-day _weekend">30</div>
-                    <div class="calendar__cell _other-month _weekend">1</div>
+                    <div
+                      v-for="day in daysInMonth"
+                      :key="day"
+                      class="calendar__cell _cell-day"
+                      :class="{ '_active-day': selectedDay === day }"
+                      @click="selectedDay = day"
+                    >
+                      {{ day }}
+                    </div>
+                    <div class="calendar__cell _other-month">1</div>
+                    <div class="calendar__cell _other-month">2</div>
+                    <div class="calendar__cell _other-month">3</div>
                   </div>
                 </div>
 
@@ -119,7 +97,8 @@
                 <div class="calendar__period">
                   <p class="calendar__p date-end">
                     Выберите срок исполнения
-                    <span class="date-control"></span>.
+                    <span class="date-control">{{ formatSelectedDate() }}</span
+                    >.
                   </p>
                 </div>
               </div>
@@ -180,21 +159,33 @@ const isSubmitting = ref(false);
 const router = useRouter();
 const { user } = inject("auth");
 const { getTasks } = inject("tasks");
+const selectedDay = ref(6);
+const daysInMonth = Array.from({ length: 31 }, (_, i) => i + 1);
+function formatSelectedDate() {
+  if (selectedDay.value < 10) {
+    return `0${selectedDay.value}.12.26`;
+  }
+  return `${selectedDay.value}.12.26`;
+}
 const handleAddTask = async () => {
   error.value = "";
-  isSubmitting.value = true;
 
+  if (!title.value.trim() || !description.value.trim()) {
+    error.value = "Заполните все поля.";
+    return;
+  }
   try {
+    isSubmitting.value = true;
     const token = user.value?.token;
 
     await postTask({
       token,
       taskData: {
-        title: title.value || "Новая задача",
+        title: title.value.trim(),
         topic: topic.value,
         status: "Без статуса",
-        description: description.value,
-        date: new Date().toISOString(),
+        description: description.value.trim(),
+        date: new Date(2026, 11, selectedDay.value).toISOString(),
       },
     });
 
@@ -238,7 +229,7 @@ const handleAddTask = async () => {
 .pop-new-card__block {
   display: block;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 48px;
@@ -251,11 +242,14 @@ const handleAddTask = async () => {
   text-align: left;
 }
 .pop-new-card__ttl {
-  color: #000;
+  color: var(--text-main);
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
   margin-bottom: 20px;
+}
+.subttl {
+  color: var(--text-main);
 }
 .pop-new-card__close {
   position: absolute;
@@ -265,7 +259,7 @@ const handleAddTask = async () => {
   cursor: pointer;
 }
 .pop-new-card__close:hover {
-  color: #000000;
+  color: var(--text-main);
 }
 .pop-new-card__wrap {
   display: flex;
@@ -311,9 +305,15 @@ const handleAddTask = async () => {
   letter-spacing: -0.14px;
 }
 .form-new__input {
+  color: var(--text-main);
   margin: 20px 0;
 }
+.form-new__input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  -webkit-text-fill-color: var(--text-main);
+}
 .form-new__area {
+  color: var(--text-main);
   max-width: 370px;
   margin-top: 14px;
   height: 200px;
@@ -342,6 +342,7 @@ const handleAddTask = async () => {
 .calendar__ttl {
   margin-bottom: 14px;
   padding: 0 7px;
+  color: var(--text-main);
 }
 .calendar__p {
   color: #94a6be;
@@ -349,7 +350,7 @@ const handleAddTask = async () => {
   line-height: 1;
 }
 .calendar__p span {
-  color: #000000;
+  color: var(--text-main);
 }
 .calendar__block {
   display: block;
@@ -410,6 +411,10 @@ const handleAddTask = async () => {
 .calendar__period {
   padding: 0 7px;
 }
+._active-day {
+  background-color: #94a6be;
+  color: #ffffff;
+}
 .nav__actions {
   display: flex;
   align-items: center;
@@ -437,6 +442,7 @@ const handleAddTask = async () => {
 }
 .categories__p {
   margin-bottom: 14px;
+  color: var(--text-main);
 }
 .categories__theme {
   display: inline-block;
@@ -474,5 +480,9 @@ const handleAddTask = async () => {
 ._gray {
   background: #94a6be;
   color: #ffffff;
+}
+.error-text {
+  color: #f84d4d;
+  text-align: center;
 }
 </style>

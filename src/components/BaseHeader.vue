@@ -3,6 +3,8 @@ import logo from "../assets/logo.png";
 import logoDark from "../assets/logo_dark.png";
 import { ref, inject } from "vue";
 import { RouterLink } from "vue-router";
+import { useDark } from "@vueuse/core";
+const isDark = useDark();
 const { user } = inject("auth");
 const isUserMenuOpen = ref(false);
 const toggleUserMenu = () => {
@@ -13,11 +15,10 @@ const toggleUserMenu = () => {
   <header class="header">
     <div class="container">
       <div class="header__block">
-        <div class="header__logo _show _light">
-          <a href="" target="_self"><img :src="logo" alt="logo" /></a>
-        </div>
-        <div class="header__logo _dark">
-          <a href="" target="_self"><img :src="logoDark" alt="logo" /></a>
+        <div class="header__logo">
+          <RouterLink to="/">
+            <img :src="isDark ? logoDark : logo" alt="logo" />
+          </RouterLink>
         </div>
         <nav class="header__nav">
           <button class="header__btn-main-new _hover01" id="btnMainNew">
@@ -34,12 +35,11 @@ const toggleUserMenu = () => {
             class="header__pop-user-set pop-user-set"
             id="user-set-target"
           >
-            <!-- <a href="">x</a> -->
             <p class="pop-user-set__name">{{ user?.name }}</p>
             <p class="pop-user-set__mail">{{ user?.login }}</p>
             <div class="pop-user-set__theme">
               <p>Темная тема</p>
-              <input type="checkbox" class="checkbox" name="checkbox" />
+              <input type="checkbox" class="checkbox" v-model="isDark" />
             </div>
             <button type="button" class="_hover03">
               <RouterLink to="exit">Выйти</RouterLink>
@@ -55,7 +55,7 @@ const toggleUserMenu = () => {
 .header {
   width: 100%;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
 }
 .header__block {
   height: 70px;
@@ -105,15 +105,15 @@ const toggleUserMenu = () => {
   justify-content: center;
   font-size: 14px;
   line-height: 20px;
-  color: var(--primary-color);
+  color: var(--text-main);
   &::after {
     content: "";
     display: block;
     width: 6px;
     height: 6px;
     border-radius: 1px;
-    border-left: 1.9px solid var(--primary-color);
-    border-bottom: 1.9px solid var(--primary-color);
+    border-left: 1.9px solid var(--text-main);
+    border-bottom: 1.9px solid var(--text-main);
     transform: rotate(-45deg);
     margin: -6px 0 0 5px;
     padding: 0;
@@ -123,11 +123,12 @@ const toggleUserMenu = () => {
     color: var(--hover-color);
 
     &::after {
-      border-left-color: var(--hover-color);
+      border-left-color: var(--text-main);
       border-bottom-color: var(--hover-color);
     }
   }
 }
+
 .header__pop-user-set {
   display: block;
   position: absolute;
@@ -138,13 +139,14 @@ const toggleUserMenu = () => {
   border-radius: 10px;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   background: #fff;
+  background-color: var(--bg-card);
   box-shadow: 0px 10px 39px 0px rgba(26, 56, 101, 0.21);
   padding: 34px;
   text-align: center;
   z-index: 2;
 }
 .pop-user-set__name {
-  color: #000;
+  color: var(--text-main);
   font-size: 14px;
   font-weight: 500;
   line-height: 21px;
@@ -165,7 +167,7 @@ const toggleUserMenu = () => {
   margin-bottom: 30px;
 }
 .pop-user-set__theme p {
-  color: #000;
+  color: var(--text-main);
   font-size: 14px;
   line-height: 21px;
   letter-spacing: -0.14px;

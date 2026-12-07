@@ -14,7 +14,7 @@ export async function signIn({ login, password }) {
     );
     return response.data.user;
   } catch (error) {
-    throw new Error(error.response.data.error);
+    throw new Error(error.response?.data?.error);
   }
 }
 
@@ -31,7 +31,6 @@ export async function signUp({ name, login, password }) {
     );
     return response.data.user;
   } catch (error) {
-    console.log(error);
-    throw new Error(error.response.data.error);
+    throw new Error(error.response?.data?.error);
   }
 }

@@ -37,7 +37,6 @@ function loadUserInfo() {
     }
     userInfo.value = JSON.parse(stored);
   } catch (e) {
-    console.error("Ошибка при чтении userInfo:", e);
     userInfo.value = null;
   }
 }
@@ -46,18 +45,14 @@ function setUserInfo(value) {
   userInfo.value = value;
   try {
     localStorage.setItem("userInfo", JSON.stringify(value));
-  } catch (e) {
-    console.error("Ошибка при сохранении userInfo:", e);
-  }
+  } catch {}
 }
 
 function removeUserInfo() {
   userInfo.value = null;
   try {
     localStorage.removeItem("userInfo");
-  } catch (e) {
-    console.error("Ошибка при удалении userInfo:", e);
-  }
+  } catch {}
 }
 provide("auth", {
   user: userInfo,

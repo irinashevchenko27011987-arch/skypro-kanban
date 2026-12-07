@@ -1,6 +1,28 @@
 :root {
   --primary-color: #565eef;
   --hover-color: #33399b;
+  --bg-main: #eaeef6;
+  --bg-card: #ffffff;
+  --text-main: #000000;
+  --border-color: #d4dbe5;
+}
+html.dark {
+  --bg-main: #151419;
+  --bg-card: #20202c;
+  --text-main: #ffffff;
+  --border-color: #4e5566;
+}
+html.dark ._btn-bor,
+html.dark .pop-user-set button {
+  color: #ffffff;
+  border-color: #ffffff;
+
+  a {
+    color: #ffffff;
+  }
+}
+html.dark .modal__input {
+  background-color: var(--bg-main);
 }
 
 * {

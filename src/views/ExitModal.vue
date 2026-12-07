@@ -65,7 +65,7 @@ const handleLogout = () => {
 .pop-exit__block {
   display: block;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 370px;
   width: 100%;
   padding: 50px 60px;
@@ -80,6 +80,7 @@ const handleLogout = () => {
   line-height: 30px;
   letter-spacing: -0.4px;
   margin-bottom: 20px;
+  color: var(--text-main);
 }
 .pop-exit__exit-yes {
   width: 153px;
@@ -100,6 +101,8 @@ const handleLogout = () => {
   &:hover {
     background-color: var(--hover-color);
   }
+}
+.submit {
 }
 .pop-exit__exit-yes a {
   width: 100%;
@@ -133,7 +136,7 @@ const handleLogout = () => {
 .pop-exit__exit-no a {
   width: 100%;
   height: 100%;
-  color: var(--primary-color);
+  color: var(--text-main);
   display: flex;
   align-items: center;
   justify-content: center;
