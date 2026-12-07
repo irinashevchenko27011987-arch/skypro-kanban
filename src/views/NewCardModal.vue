@@ -229,7 +229,7 @@ const handleAddTask = async () => {
 .pop-new-card__block {
   display: block;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 48px;
@@ -242,11 +242,14 @@ const handleAddTask = async () => {
   text-align: left;
 }
 .pop-new-card__ttl {
-  color: #000;
+  color: var(--text-main);
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
   margin-bottom: 20px;
+}
+.subttl {
+  color: var(--text-main);
 }
 .pop-new-card__close {
   position: absolute;
@@ -256,7 +259,7 @@ const handleAddTask = async () => {
   cursor: pointer;
 }
 .pop-new-card__close:hover {
-  color: #000000;
+  color: var(--text-main);
 }
 .pop-new-card__wrap {
   display: flex;
@@ -302,9 +305,15 @@ const handleAddTask = async () => {
   letter-spacing: -0.14px;
 }
 .form-new__input {
+  color: var(--text-main);
   margin: 20px 0;
 }
+.form-new__input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  -webkit-text-fill-color: var(--text-main);
+}
 .form-new__area {
+  color: var(--text-main);
   max-width: 370px;
   margin-top: 14px;
   height: 200px;
@@ -333,6 +342,7 @@ const handleAddTask = async () => {
 .calendar__ttl {
   margin-bottom: 14px;
   padding: 0 7px;
+  color: var(--text-main);
 }
 .calendar__p {
   color: #94a6be;
@@ -340,7 +350,7 @@ const handleAddTask = async () => {
   line-height: 1;
 }
 .calendar__p span {
-  color: #000000;
+  color: var(--text-main);
 }
 .calendar__block {
   display: block;
@@ -432,6 +442,7 @@ const handleAddTask = async () => {
 }
 .categories__p {
   margin-bottom: 14px;
+  color: var(--text-main);
 }
 .categories__theme {
   display: inline-block;

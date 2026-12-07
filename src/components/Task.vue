@@ -94,7 +94,7 @@ const formatDate = (dateString) => {
 .cards__card {
   width: 220px;
   height: 130px;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -140,8 +140,8 @@ const formatDate = (dateString) => {
   font-size: 14px;
   font-weight: 500;
   line-height: 18px;
-  color: #000000;
   margin-bottom: 10px;
+  color: var(--text-main);
 }
 .card__content {
   height: 64px;

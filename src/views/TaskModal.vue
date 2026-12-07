@@ -321,7 +321,7 @@ const handleDelete = async () => {
 .pop-browse__block {
   display: block;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 630px;
   width: 100%;
   padding: 40px 30px 38px;
@@ -350,7 +350,7 @@ const handleDelete = async () => {
   margin-bottom: 18px;
 }
 .pop-browse__ttl {
-  color: #000;
+  color: var(--text-main);
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;
@@ -387,12 +387,16 @@ const handleDelete = async () => {
   display: flex;
   flex-direction: column;
 }
+.subttl {
+  color: var(--text-main);
+}
 .form-browse__area {
   max-width: 370px;
   width: 100%;
   outline: none;
   padding: 14px;
-  background: #eaeef6;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
   font-size: 14px;
@@ -467,6 +471,7 @@ const handleDelete = async () => {
   font-weight: 600;
   line-height: 14px;
   white-space: nowrap;
+  color: var(--text-main);
 }
 ._active-category {
   opacity: 1 !important;
@@ -478,6 +483,7 @@ const handleDelete = async () => {
 .calendar__ttl {
   margin-bottom: 14px;
   padding: 0 7px;
+  color: var(--text-main);
 }
 .calendar__p {
   color: #94a6be;
@@ -485,7 +491,7 @@ const handleDelete = async () => {
   line-height: 1;
 }
 .calendar__p span {
-  color: #000000;
+  color: var(--text-main);
 }
 .calendar__block {
   display: block;

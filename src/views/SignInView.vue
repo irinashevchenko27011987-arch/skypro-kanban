@@ -90,7 +90,7 @@ async function handleSignIn() {
 .wrapper {
   width: 100%;
   height: 100%;
-  background-color: #eaeef6;
+  background-color: var(--bg-main);
 }
 .container-signin {
   width: 100vw;
@@ -107,12 +107,12 @@ async function handleSignIn() {
   padding: 0 16px;
 }
 .modal__block {
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 368px;
   width: 100%;
   padding: 50px 60px;
   border-radius: 10px;
-  border: 0.7px solid #d4dbe5;
+  border: 0.7px solid var(--border-color);
   box-shadow: 0px 4px 67px -12px rgba(0, 0, 0, 0.13);
 }
 .modal__ttl h2 {
@@ -122,7 +122,7 @@ async function handleSignIn() {
   line-height: 30px;
   letter-spacing: -0.6px;
   margin-bottom: 20px;
-  color: #000000;
+  color: var(--text-main);
 }
 .modal__form-login {
   width: 100%;
@@ -131,6 +131,7 @@ async function handleSignIn() {
   align-items: center;
 }
 .modal__input {
+  color: var(--text-main);
   width: 100%;
   border-radius: 8px;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
@@ -145,6 +146,10 @@ async function handleSignIn() {
   &._error {
     border: 0.7px solid #f84d4d;
   }
+}
+.modal__input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  -webkit-text-fill-color: var(--text-main);
 }
 .modal__btn-enter {
   width: 100%;

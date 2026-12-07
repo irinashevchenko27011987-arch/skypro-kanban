@@ -98,7 +98,7 @@ async function handleSignUp() {
 .wrapper {
   width: 100%;
   height: 100%;
-  background-color: #eaeef6;
+  background-color: var(--bg-main);
 }
 .container-signup {
   width: 100vw;
@@ -115,12 +115,12 @@ async function handleSignUp() {
   padding: 0 16px;
 }
 .modal__block {
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   max-width: 368px;
   width: 100%;
   padding: 50px 60px;
   border-radius: 10px;
-  border: 0.7px solid #d4dbe5;
+  border: 0.7px solid var(--border-color);
   box-shadow: 0px 4px 67px -12px rgba(0, 0, 0, 0.13);
 }
 .modal__ttl h2 {
@@ -130,7 +130,7 @@ async function handleSignUp() {
   line-height: 30px;
   letter-spacing: -0.6px;
   margin-bottom: 20px;
-  color: #000000;
+  color: var(--text-main);
 }
 .modal__form-login {
   width: 100%;
@@ -146,6 +146,7 @@ async function handleSignUp() {
   padding: 10px 8px;
   margin-bottom: 7px;
   font-size: 14px;
+  color: var(--text-main);
 
   &::placeholder {
     color: #94a6be;
@@ -153,6 +154,10 @@ async function handleSignUp() {
   &._error {
     border: 0.7px solid #f84d4d;
   }
+}
+.modal__input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  -webkit-text-fill-color: var(--text-main);
 }
 .modal__btn-signup-ent {
   width: 100%;
